@@ -1464,7 +1464,8 @@ class HighsOptions : public HighsOptionsStruct {
     record_double = new OptionRecordDouble(
         "hipo_stagnation_min_progress",
         "A run of short HiPO steps is not stagnation if the primal or dual "
-        "infeasibility or the gap fell by at least this fraction over it "
+        "infeasibility or the gap fell by at least this fraction over it, "
+        "counting only measures not yet within their termination tolerance "
         "(0: short steps alone mean stagnation)",
         advanced, &hipo_stagnation_min_progress, 0, 0, 1);
     records.push_back(record_double);

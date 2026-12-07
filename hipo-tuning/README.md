@@ -25,7 +25,7 @@ solver_options = {"solver": "hipo", "run_crossover": "off", "threads": 1,
 | Option | Default | Recommended | What it does |
 |---|---|---|---|
 | `hipo_correctors` | -1 (automatic) | 3 | Centrality correctors per iteration. Automatic weighs factorisation cost against solve cost and gives 1 for our LPs |
-| `hipo_stagnation_min_progress` | 0 (off) | 0.1 | A run of short steps is not stagnation if primal infeasibility, dual infeasibility or the gap fell by at least this fraction over it |
+| `hipo_stagnation_min_progress` | 0 (off) | 0.1 | A run of short steps is not stagnation if primal infeasibility, dual infeasibility or the gap fell by at least this fraction over it; a measure already within its termination tolerance when the run began does not count |
 | `hipo_max_short_steps` | 5 | 5 | Short steps in a row before the stagnation test |
 | `hipo_short_step` | 0.05 | 0.05 | Step length (fraction of the way to the boundary) below which a step counts as short |
 | `hipo_feasibility_tolerance_factor` | 1 | 0.1 | HiPO stops at this multiple of the feasibility tolerance, so the final check after postsolve passes |

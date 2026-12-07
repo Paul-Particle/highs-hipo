@@ -172,7 +172,7 @@ struct Iterate {
   void swapWithBest();
 
   bool stagnation(std::stringstream& log_stream, Int max_short_steps,
-                  double min_progress);
+                  double min_progress, double feas_tol, double opt_tol);
 
   void getReg(LinearSolver& LS, const std::string& nla);
 

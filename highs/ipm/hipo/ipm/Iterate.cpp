@@ -668,20 +668,24 @@ void Iterate::swapWithBest() {
 }
 
 bool Iterate::stagnation(std::stringstream& log_stream, Int max_short_steps,
-                         double min_progress) {
+                         double min_progress, double feas_tol,
+                         double opt_tol) {
   // too many iterations in a row with small stepsize
   bool stagnation = (bad_iter_ >= max_short_steps);
 
   // unless the short steps still reduced an infeasibility or the gap enough;
-  // then start counting again from here
+  // then start counting again from here. A measure that was already within
+  // the tolerance the termination test uses (feas_tol for pinf and dinf,
+  // opt_tol for the gap) when the run began does not count: its fall brings
+  // termination no closer.
   if (stagnation && min_progress > 0.0) {
     const double keep = 1.0 - min_progress;
-    auto fell = [keep](double now, double before) {
-      return before > 0.0 && now <= keep * before;
+    auto fell = [keep](double now, double before, double tol) {
+      return before > tol && now <= keep * before;
     };
-    const bool progress = fell(pinf, short_run_pinf_) ||
-                          fell(dinf, short_run_dinf_) ||
-                          fell(pdgap, short_run_pdgap_);
+    const bool progress = fell(pinf, short_run_pinf_, feas_tol) ||
+                          fell(dinf, short_run_dinf_, feas_tol) ||
+                          fell(pdgap, short_run_pdgap_, opt_tol);
     if (progress) {
       stagnation = false;
       bad_iter_ = 0;
