@@ -1,0 +1,78 @@
+name: build-wheels
+
+# Builds the fork's highspy as upstream builds its release wheels, for the platforms the model runs on, and checks
+# that each wheel runs HiPO with the fork's options next to the released highspy-extras (which supplies BLAS, METIS
+# and AMD). highspy-extras is not forked: install it from PyPI at the matching version.
+#
+# Run by hand from the Actions tab or with `gh workflow run build-wheels.yml --ref <branch>`; the wheels are kept as
+# run artifacts (`gh run download <run id> --dir wheels`). Pushing a tag such as v1.16.0-hipo.2 builds the same and
+# attaches every wheel to the GitHub release of that tag, creating the release if there is none.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*-hipo.*"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_wheels:
+    name: Build wheel for ${{ matrix.python }}-${{ matrix.buildplat[1] }}
+    runs-on: ${{ matrix.buildplat[0] }}
+    strategy:
+      fail-fast: false
+      matrix:
+        buildplat:
+          - [ubuntu-24.04, manylinux_x86_64]
+          - [ubuntu-24.04-arm, manylinux_aarch64]
+          - [macos-15, macosx_arm64]
+          - [windows-2022, win_amd64]
+        python: ["cp312", "cp313"]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build and test the wheel
+        uses: pypa/cibuildwheel@v4.3.5
+        env:
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.buildplat[1] }}
+          # Upstream's tests, then HiPO with the fork's options against simplex on a transport LP large enough to
+          # run the factorisation through the extras' BLAS, METIS and AMD.
+          CIBW_TEST_REQUIRES: highspy-extras==1.16.0
+          CIBW_TEST_COMMAND: >-
+            pytest {project}/highspy/tests &&
+            python {project}/hipo-tuning/check_wheel_hipo.py
+          # On CPUs with AVX-512 the extras' OpenBLAS gives HiPO NaN on Windows; its Haswell kernels solve correctly.
+          CIBW_TEST_ENVIRONMENT_WINDOWS: OPENBLAS_CORETYPE=Haswell
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: highspy-${{ matrix.python }}-${{ matrix.buildplat[1] }}
+          path: wheelhouse/*.whl
+          compression-level: 0
+
+  attach_to_release:
+    name: Attach the wheels to the release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build_wheels
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: highspy-*
+          path: wheelhouse
+          merge-multiple: true
+
+      - name: Upload to the release of this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "highspy wheels of the HiPO fork at $TAG; install next to highspy-extras==1.16.0."
+          (cd wheelhouse && sha256sum *.whl > SHA256SUMS)
+          gh release upload "$TAG" wheelhouse/*.whl wheelhouse/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
