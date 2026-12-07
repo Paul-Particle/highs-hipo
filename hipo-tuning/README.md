@@ -1,6 +1,6 @@
 # HiPO options for multi-year energy design LPs
 
-This repository is HiGHS 1.16.0 (upstream commit `f3f113d`) plus commits that add nine options to HiPO, HiGHS's interior-point solver. Their defaults reproduce stock HiGHS exactly; set them, and
+This repository is HiGHS 1.16.1 (begun on 1.16.0, upstream commit `f3f113d`) plus commits that add nine options to HiPO, HiGHS's interior-point solver. Their defaults reproduce stock HiGHS exactly; set them, and
 HiPO solves every steel-plant design and operation LP we have, where stock HiPO fails on most multi-year designs.
 This folder holds the findings, the benchmark scripts and the results.
 
@@ -147,10 +147,12 @@ them) differ by up to 90 %, also between crossover and simplex: the model's disp
 storage cycling are free), so every solver may return a different one of many equally cheap patterns.
 
 ## Install
-The released `highspy-extras` 1.16.0 wheel brings OpenBLAS (Linux), Metis and AMD; HiPO itself is in core HiGHS, so
-only highspy needs building from this repo:
+The released `highspy-extras` 1.16.1 wheel brings OpenBLAS (Linux), Metis and AMD; HiPO itself is in core HiGHS, so
+only highspy comes from this repo. Each `v*-hipo.*` release carries its wheels for Linux x86_64 and aarch64, macOS
+arm64 and Windows x86_64 on Python 3.12 and 3.13, built by `.github/workflows/build-wheels.yml`; install one next to
+the extras, or build from source:
 ```bash
-uv pip install --python <venv>/bin/python highspy-extras==1.16.0 <this repo>
+uv pip install --python <venv>/bin/python highspy-extras==1.16.1 <this repo>
 ```
 - **Mac:** uses Apple Accelerate; builds in about 3 minutes.
 - **Linux (x86_64 and arm64, e.g. AWS Graviton):** `hipo-tuning/linux/build_highspy.sh [VENV_DIR]`; needs gcc and
@@ -158,8 +160,7 @@ uv pip install --python <venv>/bin/python highspy-extras==1.16.0 <this repo>
 - **Command line binary** (for `solve_lp_with_highs_cli.sh`):
   `cmake -S . -B build -DHIPO=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && make -C build -j highs-bin highs_extras`.
   On Linux this needs a BLAS (`-DBUILD_OPENBLAS=ON`, or a system OpenBLAS).
-- **Windows:** prebuilt wheels for Python 3.11-3.13 are in the release `v1.16.0-hipo.1`, as compiling needs the
-  Microsoft C++ Build Tools. HiPO there needs the Microsoft Visual C++ Redistributable (`highs_extras.dll` imports
+- **Windows:** use the release wheels, as compiling needs the Microsoft C++ Build Tools. HiPO there needs the Microsoft Visual C++ Redistributable (`highs_extras.dll` imports
   `MSVCP140.dll`), and on CPUs with AVX-512 `OPENBLAS_CORETYPE=Haswell`, set before highspy is imported: the
   extras' OpenBLAS kernels for AVX-512 give HiPO NaN at its first iteration. Both hold for stock highspy too.
 - `check_wheel_hipo.py`: checks an installed highspy: the fork's options are accepted, and HiPO with them matches

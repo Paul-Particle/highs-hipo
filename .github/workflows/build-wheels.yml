@@ -40,7 +40,7 @@ jobs:
           CIBW_BUILD: ${{ matrix.python }}-${{ matrix.buildplat[1] }}
           # Upstream's tests, then HiPO with the fork's options against simplex on a transport LP large enough to
           # run the factorisation through the extras' BLAS, METIS and AMD.
-          CIBW_TEST_REQUIRES: highspy-extras==1.16.0
+          CIBW_TEST_REQUIRES: highspy-extras==1.16.1
           CIBW_TEST_COMMAND: >-
             pytest {project}/highspy/tests &&
             python {project}/hipo-tuning/check_wheel_hipo.py
@@ -73,6 +73,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "highspy wheels of the HiPO fork at $TAG; install next to highspy-extras==1.16.0."
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "highspy wheels of the HiPO fork at $TAG; install next to highspy-extras==1.16.1."
           (cd wheelhouse && sha256sum *.whl > SHA256SUMS)
           gh release upload "$TAG" wheelhouse/*.whl wheelhouse/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber

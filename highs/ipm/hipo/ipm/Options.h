@@ -23,6 +23,7 @@ struct Options {
   double optimality_tol = kIpmTolDefault;
   double crossover_tol = kIpmTolDefault;
   bool refine_with_ipx = true;
+  bool stop_if_no_memory = false;
   Int correctors = -1;
   Int max_short_steps = kMaxBadIter;
   double short_step = 0.05;

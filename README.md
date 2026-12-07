@@ -1,4 +1,4 @@
-> **This fork:** HiGHS 1.16.0 plus options that make HiPO reliable on multi-year energy design LPs and a write-up of why. See [`hipo-tuning/README.md`](hipo-tuning/README.md).
+> **This fork:** HiGHS 1.16.1 plus options that make HiPO reliable on multi-year energy design LPs and a write-up of why. See [`hipo-tuning/README.md`](hipo-tuning/README.md).
 
 # HiGHS - Linear optimization software
 
@@ -260,7 +260,7 @@ The nuget package Highs.Native is on https://www.nuget.org, at https://www.nuget
 It can be added to your C# project with `dotnet`
 
 ```shell
-dotnet add package Highs.Native --version 1.16.0
+dotnet add package Highs.Native --version 1.16.1
 ```
 
 The nuget package contains runtime libraries for
@@ -269,6 +269,7 @@ The nuget package contains runtime libraries for
 * `win-x86`
 * `linux-x64`
 * `linux-arm64`
+* `linux-arm`
 * `macos-x64`
 * `macos-arm64`
 
